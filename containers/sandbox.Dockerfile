@@ -301,7 +301,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=sandbox-apt-cache
     git fetch -q --depth 1 origin "$SSTIMAP_COMMIT" && \
     git checkout -q FETCH_HEAD && \
     test "$(git rev-parse HEAD)" = "$SSTIMAP_COMMIT" && \
-    pip3 install --break-system-packages --no-cache-dir -r /opt/sstimap/requirements.txt && \
+    pip3 install --break-system-packages --ignore-installed --no-cache-dir -r /opt/sstimap/requirements.txt && \
     printf '#!/bin/sh\nexec python3 /opt/sstimap/sstimap.py "$@"\n' > /usr/local/bin/sstimap && \
     chmod +x /usr/local/bin/sstimap
 
