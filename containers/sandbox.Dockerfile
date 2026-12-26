@@ -139,7 +139,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked,id=sandbo
 # built from source like sandbox-scanner-build, pinned to the v0.9.0 tag's
 # commit (verified via `git ls-remote --tags`) for a reproducible build.
 FROM golang:1.25-alpine AS wpprobe-build
-ARG WPPROBE_COMMIT=1ca6912d5ad15efe97abaeee86b09ccee41855d7
+ARG WPPROBE_COMMIT=61cefe1fce28320b09d9fa8448dd5d310ee3d761
 RUN apk add --no-cache git
 RUN git init -q /build/wpprobe && cd /build/wpprobe && \
     git remote add origin https://github.com/Chocapikk/wpprobe.git && \
