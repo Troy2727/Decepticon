@@ -28,6 +28,14 @@ import httpx
 
 MAX_HISTORY = 512
 
+# httpx's own default ("python-httpx/<version>") is a dead giveaway to any
+# WAF/IDS watching for automated clients. Browser-ish UA so banner-cloaking
+# servers return their real fingerprint instead of a bot-challenge page.
+_DEFAULT_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+)
+
 
 # ── Data types ──────────────────────────────────────────────────────────
 
@@ -194,10 +202,12 @@ class HTTPSession:
         history: HTTPHistory | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
+        client_headers = {"User-Agent": _DEFAULT_USER_AGENT}
+        client_headers.update(headers or {})
         self._client = httpx.AsyncClient(
             verify=verify,
             follow_redirects=follow_redirects,
-            headers=headers or {},
+            headers=client_headers,
             timeout=30.0,
         )
         self.history = history or HTTPHistory()
