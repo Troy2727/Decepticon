@@ -7,6 +7,8 @@ runs in the sandbox container, not here.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
 
 from decepticon.tools.bash.bash import set_sandbox
@@ -36,7 +38,7 @@ class _FakeSandbox:
 
 
 @pytest.fixture(autouse=True)
-def _reset_sandbox() -> None:
+def _reset_sandbox() -> Iterator[None]:
     set_sandbox(None)  # type: ignore[arg-type]
     yield
     set_sandbox(None)  # type: ignore[arg-type]
