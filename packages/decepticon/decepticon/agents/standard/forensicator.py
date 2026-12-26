@@ -15,6 +15,13 @@ Tool surface (all via bash for the OSS bootstrap):
   - tshark / zeek for network forensics.
   - regripper / evtx_dump for Windows artifacts.
 
+Also carries the full ``decepticon.tools.defense`` bundle (Sigma→Splunk/
+Sentinel/Elastic/Wazuh rule push, YARA→Defender-XDR/CrowdStrike IOA push):
+this is the purple-team side of validation — confirming a detection
+actually fires on the blue team's live stack, not just that the artifact
+exists. This module existed before this agent did and was unwired until
+now.
+
 This agent is read / analysis oriented: it inspects evidence captured
 in the engagement workspace, it does not attack.
 """
@@ -33,6 +40,7 @@ from decepticon.llm import LLMFactory
 from decepticon.middleware.step_budget import StepBudgetMiddleware, effective_recursion_limit
 from decepticon.tools.bash import BASH_TOOLS
 from decepticon.tools.bash.bash import set_sandbox
+from decepticon.tools.defense import DEFENSE_TOOLS
 from decepticon.tools.references.tools import methodology_lookup, payload_search
 from decepticon.tools.research.tools import (
     cve_lookup,
@@ -55,6 +63,10 @@ _STANDARD_TOOLS: dict[str, Any] = {
         cve_lookup,
         payload_search,
         methodology_lookup,
+        # Purple-team validation — push confirmed detections to the
+        # customer's live SIEM/EDR (was built in decepticon/tools/defense/
+        # but never wired into any agent's tool surface until now).
+        *DEFENSE_TOOLS,
         *BASH_TOOLS,
     ]
 }

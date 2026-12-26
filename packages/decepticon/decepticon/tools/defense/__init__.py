@@ -14,6 +14,8 @@ Tool inventory
 - ``sigma_to_sentinel_analyticrule`` — push a Sigma rule into Azure Sentinel.
 - ``sigma_to_elastic_detection_rule`` — push a Sigma rule into Elastic
   Detection Engine via Kibana API.
+- ``sigma_to_wazuh_custom_rule`` — push a Sigma rule into a Wazuh Manager
+  as a custom rule XML file via the ``rules/files`` API.
 - ``yara_to_defender_xdr_custom_detection`` — push a YARA rule into
   Microsoft Defender XDR as a custom detection.
 - ``yara_to_crowdstrike_ioa`` — push a YARA rule into CrowdStrike Falcon

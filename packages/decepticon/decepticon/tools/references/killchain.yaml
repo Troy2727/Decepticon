@@ -58,6 +58,13 @@
   description: Detects WAFs in front of a target.
   url: https://github.com/EnableSecurity/wafw00f
 
+- name: wpprobe
+  phase: recon
+  description: >-
+    Fast, CVE-mapped WordPress plugin/theme enumeration via exposed REST
+    API routes — quieter and faster than path brute-forcing.
+  url: https://github.com/Chocapikk/wpprobe
+
 - name: theharvester
   phase: recon
   description: Emails, subdomains, and names from public sources.
@@ -274,6 +281,14 @@
   description: Monitor Linux processes without root — spot cron jobs.
   url: https://github.com/DominicBreuker/pspy
 
+- name: atomic-red-team
+  phase: persistence
+  description: >-
+    MITRE ATT&CK-mapped library of small, scriptable test cases (not a
+    binary — a YAML/PowerShell technique corpus) for purple-team
+    adversary emulation across most tactics, not just persistence.
+  url: https://github.com/redcanaryco/atomic-red-team
+
 # ── Defense Evasion ────────────────────────────────────────────────────
 - name: obfuscator-llvm
   phase: defense-evasion
@@ -310,6 +325,14 @@
   phase: command-and-control
   description: Modern and malleable C2 framework.
   url: https://github.com/HavocFramework/Havoc
+
+- name: adaptixc2
+  phase: command-and-control
+  description: >-
+    Extensible, actively-developed C2 framework (client packaged by Kali).
+    Client-only in Decepticon's sandbox — point it at an operator-run
+    teamserver; there is no bundled c2-adaptix server container.
+  url: https://github.com/Adaptix-Framework/AdaptixC2
 
 - name: villain
   phase: command-and-control

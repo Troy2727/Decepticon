@@ -14,7 +14,7 @@ from typing import Any
 from langchain_core.tools import tool
 
 from decepticon.tools.defense import conops as conops_mod
-from decepticon.tools.defense import edr, elastic, sentinel, splunk
+from decepticon.tools.defense import edr, elastic, sentinel, splunk, wazuh
 
 
 def _coerce_sigma(rule: dict[str, Any] | str) -> dict[str, Any]:
@@ -41,7 +41,7 @@ def list_siem_targets() -> str:
     """List SIEM/EDR push targets declared in the engagement's ConOps.
 
     Returns a JSON list of target names (``splunk``, ``sentinel``, ``elastic``,
-    ``defender``, ``crowdstrike``). Use this before calling a push tool to
+    ``defender``, ``crowdstrike``, ``wazuh``). Use this before calling a push tool to
     confirm the target is wired — the push tools return a structured error
     when the target is undeclared, but checking first avoids a round-trip.
     """
@@ -151,6 +151,39 @@ def sigma_to_elastic_detection_rule(
 
 
 @tool
+def sigma_to_wazuh_custom_rule(
+    sigma_rule: dict[str, Any] | str,
+    rule_id: str,
+    description: str = "",
+    severity: str = "medium",
+    technique_id: str = "",
+) -> str:
+    """Convert a Sigma rule to Wazuh rule XML and push it via the Manager API.
+
+    Requires ConOps.blue_team.wazuh with ``url`` (Manager API base URL) +
+    ``auth`` (JWT bearer token via env — obtain it out-of-band with
+    ``POST /security/user/authenticate`` and store it in .env; Wazuh JWTs
+    are short-lived, so refresh the env var before re-running an engagement).
+    Wazuh field matching is AND-only per rule, so ``or`` branches in the
+    Sigma condition become separate sibling rules; a ruleset reload
+    (``PUT /manager/restart``) is still required for the manager to pick up
+    the new rule file — the tool's response flags this.
+    """
+    try:
+        rule_dict = _coerce_sigma(sigma_rule)
+    except Exception as exc:  # noqa: BLE001
+        return _json({"error": f"sigma rule parse failed: {exc!r}"})
+    try:
+        xml = wazuh.sigma_to_wazuh_rule(
+            rule_dict, rule_id, description=description, severity=severity
+        )
+    except wazuh.SigmaToWazuhError as exc:
+        return _json({"error": f"sigma→Wazuh conversion failed: {exc}"})
+    result = wazuh.push_custom_rule(rule_id, xml, technique_id=technique_id)
+    return _json(result)
+
+
+@tool
 def yara_to_defender_xdr_custom_detection(
     yara_rule: str,
     rule_name: str,
@@ -203,6 +236,7 @@ DEFENSE_TOOLS = [
     sigma_to_splunk_savedsearch,
     sigma_to_sentinel_analyticrule,
     sigma_to_elastic_detection_rule,
+    sigma_to_wazuh_custom_rule,
     yara_to_defender_xdr_custom_detection,
     yara_to_crowdstrike_ioa,
 ]

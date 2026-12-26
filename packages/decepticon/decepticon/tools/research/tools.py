@@ -41,6 +41,7 @@ from decepticon.tools.research.exploit_intel import EXPLOIT_INTEL_TOOLS
 from decepticon.tools.research.health import backend_health
 from decepticon.tools.research.noise import NOISE_TOOLS
 from decepticon.tools.research.osint import OSINT_TOOLS
+from decepticon.tools.research.password_strength import PASSWORD_STRENGTH_TOOLS
 from decepticon.tools.research.patch import PATCH_TOOLS
 from decepticon.tools.research.sarif import ingest_sarif_file
 from decepticon.tools.research.scanner_tools import SCANNER_TOOLS
@@ -2647,6 +2648,7 @@ RESEARCH_TOOLS = [
     validate_finding,
     scan_secrets,
     detect_tech_stack,
+    *PASSWORD_STRENGTH_TOOLS,
     *SCANNER_TOOLS,
     *PATCH_TOOLS,
     *OSINT_TOOLS,

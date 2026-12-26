@@ -171,7 +171,7 @@ no TLS fingerprint to defeat.
 
 **Exception**: If the entire output IS the flag (single line ≤200 bytes), inline it.
 
-## Interactive Programs (msfconsole, sliver, evil-winrm, REPLs)
+## Interactive Programs (msfconsole, sliver, adaptixc2, evil-winrm, REPLs)
 
 The tool auto-detects waiting prompts:
 ```

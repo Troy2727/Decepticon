@@ -134,6 +134,23 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked,id=sandbo
     CARGO_TARGET_DIR=/build/target cargo build --release --locked --bin decepticon-sandbox-scanner && \
     install -Dm0755 /build/target/release/decepticon-sandbox-scanner /out/decepticon-sandbox-scanner
 
+# ── WPProbe (WordPress plugin enumeration, CVE-mapped) ──────────────────
+# No checksummed release archive like the ProjectDiscovery tools above, so
+# built from source like sandbox-scanner-build, pinned to the v0.9.0 tag's
+# commit (verified via `git ls-remote --tags`) for a reproducible build.
+FROM golang:1.25-alpine AS wpprobe-build
+ARG WPPROBE_COMMIT=1ca6912d5ad15efe97abaeee86b09ccee41855d7
+RUN apk add --no-cache git
+RUN git init -q /build/wpprobe && cd /build/wpprobe && \
+    git remote add origin https://github.com/Chocapikk/wpprobe.git && \
+    git fetch -q --depth 1 origin "$WPPROBE_COMMIT" && \
+    git checkout -q FETCH_HEAD && \
+    test "$(git rev-parse HEAD)" = "$WPPROBE_COMMIT"
+WORKDIR /build/wpprobe
+RUN --mount=type=cache,target=/root/go/pkg/mod,sharing=locked,id=wpprobe-go-mod \
+    --mount=type=cache,target=/root/.cache/go-build,sharing=locked,id=wpprobe-go-build \
+    CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /out/wpprobe ./main.go
+
 FROM kalilinux/kali-rolling@sha256:ab7f9873e9d976d62f59e172350604dd980339f567bfb2eaa5c2bdfaa2dc42b7
 
 # Consolidated package install — one RUN layer to maximize cache hits
@@ -162,7 +179,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=sandbox-apt-cache
     sed -i 's|http://|https://|g' /etc/apt/sources.list* 2>/dev/null; \
     find /etc/apt/sources.list.d/ -name '*.sources' -exec sed -i 's|http://|https://|g' {} + 2>/dev/null; \
     apt-get update && \
-    apt-get install -y --no-install-recommends --no-install-suggests \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --no-install-suggests \
         # ── Core runtime ──
         curl \
         wget \
@@ -196,8 +213,15 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=sandbox-apt-cache
         # ── JavaScript runtime (JSFuck payload encoding/validation) ──
         nodejs \
         npm \
-        # ── C2 client (connects to the separate c2-sliver server container) ──
+        # ── C2 clients ──
+        # sliver connects to the separate c2-sliver server container (see
+        # below). adaptixc2 is CLIENT-ONLY too — Decepticon has no
+        # c2-adaptix server container/entrypoint (unlike Havoc/Sliver, which
+        # each get one); point this client at an operator-run Adaptix
+        # teamserver, or ask for the full containers/c2-adaptix.Dockerfile
+        # build-out if you want Decepticon to run the teamserver itself.
         sliver \
+        adaptixc2 \
         # ── AD attack chain — Responder → ntlmrelayx → secretsdump ──
         # responder + python3-impacket are both in kali-rolling apt; they
         # chain together for the canonical internal-network AD attack
@@ -209,12 +233,91 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=sandbox-apt-cache
         # APK / device triage from the bash tool without leaving the sandbox.
         adb \
         apktool \
+        # ── Password security auditing ──
+        # hashcat/john/cewl are referenced by decepticon's kg_ingest tooling
+        # (password_strength, kg_ingest_crackmapexec hashcat_mode tagging)
+        # but were never actually apt-installed here until now.
+        hashcat \
+        john \
+        cewl \
+        # ── Wireless security ──
+        aircrack-ng \
+        kismet \
+        wifite \
+        bettercap \
+        # ── Network analysis / sniffing ──
+        tshark \
+        mitmproxy \
+        # ── Cryptography testing ──
+        testssl.sh \
+        # ── Server and privilege security auditing ──
+        lynis \
+        # ── Social engineering simulations ──
+        set \
+        # ── Malware analysis/detection + IDS (purple-team validation) ──
+        clamav \
+        clamav-freshclam \
+        suricata \
         # ── YARA (DFIR validation; complements yara-x on the host) ──
         yara && \
     # Strip non-English locales in the SAME layer that installed them —
     # deletions only reclaim image MB within the layer itself.
     (find /usr/share/locale -mindepth 1 -maxdepth 1 -type d ! -name 'en*' \
         -exec rm -rf {} + 2>/dev/null || true)
+
+# ── Additional recon/SAST tools (wafw00f, semgrep, gitleaks, arjun,
+# dirsearch — not in Kali apt) — the install script already existed but
+# was never COPYed/RUN here, so none of these were actually present.
+COPY containers/sandbox-recon-install.sh /tmp/sandbox-recon-install.sh
+RUN chmod +x /tmp/sandbox-recon-install.sh \
+    && /tmp/sandbox-recon-install.sh \
+    && rm /tmp/sandbox-recon-install.sh
+
+# ── Enumeration / API / injection testing tools not in Kali apt ──
+# Wappalyzer and sslyze/schemathesis are light pure-Python pip installs;
+# XSStrike and SSTImap are single-repo GitHub tools with no package.
+# Pinned to each repo's HEAD commit (verified via `git ls-remote` at the
+# time this was written) so the build is reproducible, same rationale as
+# OBSCURA_COMMIT above — bump the ARG to move to a newer commit.
+RUN pip3 install --break-system-packages --no-cache-dir \
+    "python-Wappalyzer>=0.3.1" \
+    "sslyze>=6.0.0" \
+    "schemathesis>=3.30.0"
+ARG XSSTRIKE_COMMIT=ab27955d367432f944d8f29897e09c15356e76f7
+ARG SSTIMAP_COMMIT=1c27fdb4a4cc7d55b66fc0e16937ee7de7047490
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=sandbox-apt-cache \
+    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked,id=sandbox-apt-lists \
+    apt-get update && apt-get install -y --no-install-recommends --no-install-suggests git && \
+    git init -q /opt/xsstrike && cd /opt/xsstrike && \
+    git remote add origin https://github.com/s0md3v/XSStrike.git && \
+    git fetch -q --depth 1 origin "$XSSTRIKE_COMMIT" && \
+    git checkout -q FETCH_HEAD && \
+    test "$(git rev-parse HEAD)" = "$XSSTRIKE_COMMIT" && \
+    pip3 install --break-system-packages --no-cache-dir -r /opt/xsstrike/requirements.txt && \
+    printf '#!/bin/sh\nexec python3 /opt/xsstrike/xsstrike.py "$@"\n' > /usr/local/bin/xsstrike && \
+    chmod +x /usr/local/bin/xsstrike && \
+    git init -q /opt/sstimap && cd /opt/sstimap && \
+    git remote add origin https://github.com/vladko312/SSTImap.git && \
+    git fetch -q --depth 1 origin "$SSTIMAP_COMMIT" && \
+    git checkout -q FETCH_HEAD && \
+    test "$(git rev-parse HEAD)" = "$SSTIMAP_COMMIT" && \
+    pip3 install --break-system-packages --no-cache-dir -r /opt/sstimap/requirements.txt && \
+    printf '#!/bin/sh\nexec python3 /opt/sstimap/sstimap.py "$@"\n' > /usr/local/bin/sstimap && \
+    chmod +x /usr/local/bin/sstimap
+
+# ── OWASP ZAP (web pentesting proxy) — opt-in, bundles its own JRE ──
+# Gated like INSTALL_REVERSING/INSTALL_BROWSER so the default image stays
+# lean. Enable with --build-arg INSTALL_ZAP=true. Headless use:
+#   zap.sh -cmd -quickurl <target> -quickout /workspace/zap-report.html
+ARG INSTALL_ZAP=false
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=sandbox-apt-cache \
+    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked,id=sandbox-apt-lists \
+    if [ "$INSTALL_ZAP" = "true" ]; then \
+        apt-get update && \
+        apt-get install -y --no-install-recommends zaproxy ; \
+    else \
+        echo "INSTALL_ZAP=false — skipping OWASP ZAP (bundled JRE)" ; \
+    fi
 
 # ── Exploit-DB local corpus (searchsploit + ~290 MB exploit data) ──
 # Flag-gated like INSTALL_REVERSING / INSTALL_BROWSER so lean CI /
@@ -242,6 +345,11 @@ COPY --from=go-tools --chmod=0755 /out/katana /usr/local/bin/katana
 COPY --from=go-tools --chmod=0755 /out/nuclei /usr/local/bin/nuclei
 COPY --from=go-tools --chmod=0755 /out/naabu /usr/local/bin/naabu
 COPY --from=go-tools --chmod=0755 /out/gobuster /usr/local/bin/gobuster
+# wpprobe's CVE/plugin-signature database isn't baked in — it writes to
+# $XDG_CONFIG_HOME at runtime, and this image has no fixed runtime UID to
+# own that path at build time. Run `wpprobe update-db` once per engagement
+# (no API key needed; see the GitHub README) before `wpprobe scan`.
+COPY --from=wpprobe-build --chmod=0755 /out/wpprobe /usr/local/bin/wpprobe
 
 # Obscura browser provider (empty when INSTALL_OBSCURA=false).
 COPY --from=obscura-build /out/ /usr/local/bin/
@@ -261,6 +369,20 @@ RUN test -x /usr/local/bin/decepticon-sandbox-scanner \
 # Operators who need these today can ``pip install volatility3 plaso``
 # inside the sandbox via the agent's bash tool. A follow-up PR will add
 # them to the image once the right install paths are verified.
+#
+# Deliberately SKIPPED, not deferred — different tool, not just a missing
+# install step:
+#   Greenbone/OpenVAS — a full scanner suite needing its own manager +
+#     Postgres service, not a CLI binary to drop into this image. If
+#     wanted, it belongs in its own containers/greenbone.Dockerfile with a
+#     client tool module, the same way C2 gets containers/c2-sliver.Dockerfile
+#     / containers/c2-havoc.Dockerfile instead of a sandbox apt package.
+#   Veil — unmaintained upstream (no Kali apt package, archived patterns),
+#     and its payload-obfuscation use case is already covered by the
+#     Havoc/Sliver C2 already baked into this image.
+# Atomic Red Team is NOT a binary either (it's a YAML technique-test
+# corpus) — it's catalogued as reference data instead, see
+# decepticon/tools/references/killchain.yaml.
 
 # Configure tmux: 20K line scrollback buffer. The Python-side output
 # truncation (MAX_OUTPUT_CHARS = 30_000 chars) means the agent reads at

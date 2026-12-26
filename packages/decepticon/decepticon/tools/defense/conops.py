@@ -9,6 +9,7 @@ looked up here is::
         "splunk":     {"url": "...", "auth": "hec_token:<env-var-name>"},
         "sentinel":   {"workspace_id": "...", "auth": "shared_key:<env>"},
         "elastic":    {"url": "...", "auth": "api_key:<env>"},
+        "wazuh":      {"url": "...", "auth": "bearer:<env>"},
         "defender":   {"tenant_id": "...", "auth": "oauth:<env>"},
         "crowdstrike":{"url": "...", "auth": "oauth:<env>"}
       }

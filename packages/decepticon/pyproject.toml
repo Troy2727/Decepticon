@@ -78,6 +78,8 @@ dependencies = [
     "xxhash>=3.0.0",
     # Security
     "defusedxml>=0.7.0",
+    # score_password_strength tool (decepticon/tools/research/password_strength.py)
+    "zxcvbn>=4.4.28",
     # Transitive-dependency security floors (pip-audit gate). Not imported
     # directly — pinned up to clear advisories the resolver would otherwise
     # leave on older versions:
