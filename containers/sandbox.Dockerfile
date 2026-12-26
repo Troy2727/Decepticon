@@ -259,7 +259,20 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=sandbox-apt-cache
         clamav-freshclam \
         suricata \
         # ── YARA (DFIR validation; complements yara-x on the host) ──
-        yara && \
+        yara \
+        # ── Tor identity rotation (Recon agent OPSEC) ──
+        # torsocks wraps an arbitrary sandbox CLI command through Tor's
+        # SOCKS proxy; tor itself is driven by tools/network/tor_identity.py
+        # (python3-stem below) to force a fresh circuit on an interval.
+        tor \
+        torsocks && \
+    # Fresh circuit on every NEWNYM + control port for the rotation tool.
+    printf '%s\n' \
+        'SocksPort 9050' \
+        'ControlPort 9051' \
+        'CookieAuthentication 1' \
+        'CookieAuthFileGroupReadable 1' \
+        >> /etc/tor/torrc && \
     # Strip non-English locales in the SAME layer that installed them —
     # deletions only reclaim image MB within the layer itself.
     (find /usr/share/locale -mindepth 1 -maxdepth 1 -type d ! -name 'en*' \
@@ -282,7 +295,8 @@ RUN chmod +x /tmp/sandbox-recon-install.sh \
 RUN pip3 install --break-system-packages --no-cache-dir \
     "python-Wappalyzer>=0.3.1" \
     "sslyze>=6.0.0" \
-    "schemathesis>=3.30.0"
+    "schemathesis>=3.30.0" \
+    "stem>=1.8.2"
 ARG XSSTRIKE_COMMIT=ab27955d367432f944d8f29897e09c15356e76f7
 ARG SSTIMAP_COMMIT=1c27fdb4a4cc7d55b66fc0e16937ee7de7047490
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=sandbox-apt-cache \
