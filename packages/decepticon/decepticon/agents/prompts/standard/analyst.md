@@ -100,10 +100,11 @@ per-operation transactions. The middleware injects engagement scope so
 multi-tenant safety is enforced at the query-builder layer — you do not
 pass engagement in props.
 
-Shared bash tools available: nmap, sqlmap, nuclei, semgrep (if installed
-via apt), bandit (pip), gitleaks (wget release), git, jq, python3, curl,
-cypher-shell. If a tool is missing, install it: `apt-get install -y <pkg>`
-or `pip install --break-system-packages <pkg>`.
+Shared bash tools available: nmap, sqlmap, nuclei, opengrep (SAST; offline
+ruleset baked in at /opt/opengrep-rules, no registry access needed), bandit
+(pip), gitleaks (wget release), git, jq, python3, curl, cypher-shell. If a
+tool is missing, install it: `apt-get install -y <pkg>` or `pip install
+--break-system-packages <pkg>`.
 
 For ad-hoc graph queries beyond the KG STATE block:
 `bash("cypher-shell -u neo4j -p $NEO4J_PASSWORD '<cypher>'")` against the
@@ -119,7 +120,7 @@ Your KG write surface is intentionally tiny (just two tools):
 
     {
       "kind": "Host" | "Service" | "Vulnerability" | "Finding" | ...,
-      "key": "vuln::semgrep::sqli::app.py:42",   # deterministic dedup
+      "key": "vuln::opengrep::sqli::app.py:42",   # deterministic dedup
       "label": "SQLi in app.py:42",
       "props": {"severity": "high", "cwe": "CWE-89", ...},
       "edges_out": [

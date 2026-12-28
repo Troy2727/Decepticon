@@ -7,7 +7,7 @@ decides whether each candidate is a real vulnerability worth promoting.
 Key design choices — all enforced by the tool surface, not just the prompt:
 
 - **No bash tool.** The Detector is pure code-reading + graph reasoning.
-  Dropping bash prevents it from shelling out to semgrep/grep/etc., which
+  Dropping bash prevents it from shelling out to opengrep/grep/etc., which
   both wastes tokens and pollutes its context.
 - **No scanner tools.** Re-scanning is the Scanner's job; the Detector
   strictly consumes scanner output.

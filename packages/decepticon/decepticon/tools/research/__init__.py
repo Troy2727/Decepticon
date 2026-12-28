@@ -6,7 +6,7 @@ High-value capabilities for 0-day discovery and exploit chain construction:
 - ``neo4j_store`` — Neo4j persistence with MERGE-based upserts and native labels
 - ``_state`` — Singleton Neo4jStore access for tool modules
 - ``cve``    — CVE/OSV/EPSS intelligence lookup with EPSS-weighted scoring
-- ``sarif``  — SARIF ingestion (semgrep, bandit, gitleaks, trivy, nuclei)
+- ``sarif``  — SARIF ingestion (opengrep, bandit, gitleaks, trivy, nuclei)
 - ``chain``  — Attack path planner (Cypher-native graph search)
 - ``poc``    — PoC reproducer validator with CVSS estimation
 - ``fuzz``   — Fuzzing orchestration (libFuzzer, AFL++, jazzer, boofuzz)

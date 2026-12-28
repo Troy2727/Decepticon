@@ -20,7 +20,7 @@ argument names come from the live schema. Authorization comes from the RoE.
 
 Source taint analysis connects an attacker-controlled entry to a dangerous sink,
 including guards, transformations, authentication and deployment configuration.
-A semgrep/SARIF hit is a candidate, not runtime reachability. `kg_ingest("sarif",
+An opengrep/SARIF hit is a candidate, not runtime reachability. `kg_ingest("sarif",
 path)` retains scanner observations; manually confirmed paths need their own
 provenance. Use the existing analyst vulnerability-class skills for sink semantics.
 A dependency name/version must match the installed artifact and advisory range;

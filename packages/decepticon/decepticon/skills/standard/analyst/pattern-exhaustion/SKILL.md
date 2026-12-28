@@ -40,10 +40,10 @@ After confirming a vulnerability, classify its root cause pattern:
 | Missing CSRF/state check | `grep -rn 'state=\|csrf\|nonce' --include='*.py' --include='*.ts' \| grep -v 'verify\|validate\|check'` |
 | Prototype pollution | `grep -rn 'Object\.assign\|merge(\|extend(\|deepMerge\|_.merge\|lodash' --include='*.js' --include='*.ts'` |
 
-For semgrep (when installed):
+For opengrep (baked in; offline ruleset at /opt/opengrep-rules):
 ```bash
 # Generic: user input reaching dangerous sink without sanitization
-semgrep --config auto --severity ERROR /workspace/target/src/ --sarif -o /workspace/exhaustion.sarif
+opengrep scan --config /opt/opengrep-rules --severity ERROR /workspace/target/src/ --sarif -o /workspace/exhaustion.sarif
 kg_ingest_sarif("/workspace/exhaustion.sarif", "pattern-exhaustion")
 ```
 

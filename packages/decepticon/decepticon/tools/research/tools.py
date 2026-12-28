@@ -872,7 +872,7 @@ async def cve_enrich_dependencies(path: str, limit: int = 100, min_score: float 
 @tool
 @kg_degrades
 def kg_ingest_sarif(path: str, scanner_hint: str = "") -> str:
-    """Ingest a SARIF report (semgrep, bandit, gitleaks, trivy, codeql) into the graph.
+    """Ingest a SARIF report (opengrep, bandit, gitleaks, trivy, codeql) into the graph.
 
     WHEN TO USE: After running any SARIF-emitting scanner. Lifts every
     ``result`` in the file into a Vulnerability node linked to its
@@ -880,7 +880,7 @@ def kg_ingest_sarif(path: str, scanner_hint: str = "") -> str:
     source-level bugs.
 
     EXAMPLES:
-        semgrep --sarif --config=auto /workspace/src > /workspace/semgrep.sarif
+        opengrep scan --config /opt/opengrep-rules --sarif /workspace/src > /workspace/opengrep.sarif
         bandit -r /workspace/src -f sarif -o /workspace/bandit.sarif
         gitleaks detect --source /workspace/src --report-format sarif --report-path /workspace/gitleaks.sarif
 

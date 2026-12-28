@@ -19,7 +19,7 @@ scope and tracked in
 docs/design/2026-06-03-kg-middleware-redesign.md § 6.2.
 
 Middleware stack — mirrors exploit.py. The analyst runs fewer shell
-commands in favour of first-class research tools (semgrep, bandit,
+commands in favour of first-class research tools (opengrep, bandit,
 gitleaks, KG operations via the middleware-supplied ``kg_record`` /
 ``kg_ingest``).
 
@@ -192,7 +192,7 @@ SUBAGENT_SPEC = SubAgentSpec(
     name="analyst",
     description=(
         "Vulnerability research agent — the high-value discovery lane. "
-        "Use for: source code review, static analysis (semgrep/bandit/gitleaks), "
+        "Use for: source code review, static analysis (opengrep/bandit/gitleaks), "
         "dependency CVE sweeps, silent-patch diff hunting, fuzzing, taint "
         "analysis for SSRF/SQLi/IDOR/deserialization/prototype-pollution/"
         "command-injection/prompt-injection, and multi-hop exploit chain "

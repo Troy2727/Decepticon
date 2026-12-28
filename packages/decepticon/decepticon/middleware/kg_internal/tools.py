@@ -156,7 +156,7 @@ def build_kg_tools(
             Built-in SARIF paths address the run's sandbox workspace; custom
             and other adapters retain their process-local path behavior. Examples:
               kg_ingest("nmap_xml", "/workspace/scan.xml")
-              kg_ingest("sarif",    "/workspace/semgrep.sarif")
+              kg_ingest("sarif",    "/workspace/opengrep.sarif")
 
             Returns JSON: {"scanner": "...", "path": "...",
             "ingested": ...} on success, or
