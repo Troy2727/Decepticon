@@ -28,7 +28,7 @@ Look for any parameter that gets fed into an HTTP client:
 Grep patterns to run via bash:
 
 ```bash
-semgrep --config p/ssrf /workspace/src --sarif -o /workspace/sem-ssrf.sarif
+opengrep scan --config /opt/opengrep-rules /workspace/src --sarif -o /workspace/sem-ssrf.sarif
 grep -rE 'requests\.get\(|httpx\.|urllib.*urlopen|fetch\(|axios\.|http\.Get\(|URL\(' /workspace/src
 ```
 
@@ -61,7 +61,7 @@ grep -rE 'requests\.get\(|httpx\.|urllib.*urlopen|fetch\(|axios\.|http\.Get\(|UR
 
 ## 4. Taint audit workflow
 
-1. Enumerate sources with grep + semgrep (above).
+1. Enumerate sources with grep + opengrep (above).
 2. For each hit, follow the data flow manually:
    - Is there a `urlparse` check? Does it check `.hostname` (spoofable)
      or the raw URL (safe)?

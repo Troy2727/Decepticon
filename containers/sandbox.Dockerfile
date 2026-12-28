@@ -278,13 +278,53 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=sandbox-apt-cache
     (find /usr/share/locale -mindepth 1 -maxdepth 1 -type d ! -name 'en*' \
         -exec rm -rf {} + 2>/dev/null || true)
 
-# ── Additional recon/SAST tools (wafw00f, semgrep, gitleaks, arjun,
-# dirsearch — not in Kali apt) — the install script already existed but
-# was never COPYed/RUN here, so none of these were actually present.
+# ── Additional recon tools (wafw00f, gitleaks, arjun, dirsearch — not in
+# Kali apt) — the install script already existed but was never
+# COPYed/RUN here, so none of these were actually present.
 COPY containers/sandbox-recon-install.sh /tmp/sandbox-recon-install.sh
 RUN chmod +x /tmp/sandbox-recon-install.sh \
     && /tmp/sandbox-recon-install.sh \
     && rm /tmp/sandbox-recon-install.sh
+
+# ── Static Analysis: opengrep (pinned SAST scanner + offline ruleset) ──
+# Replaces the unpinned `pip install semgrep` that used to live in
+# sandbox-recon-install.sh. opengrep is the OSS-licensed continuation of
+# semgrep's rule engine (some of semgrep's own registry rule packs carry
+# a non-OSS license), shipped as a single release binary per arch. The
+# community ruleset has no registry to pull from at scan time, so it is
+# baked into the image at a pinned commit and trimmed to rule YAML +
+# LICENSE only (drops tests/fixtures/tooling and any proprietary-licensed
+# rule). To upgrade: bump OPENGREP_VERSION + the two SHA256 ARGs from the
+# GitHub release page, and/or OPENGREP_RULES_REF to a newer commit.
+ARG OPENGREP_VERSION=2.2.0
+ARG OPENGREP_SHA256_X86=c5c4eaa125fb86348107e90faedee4fb8dfcd69b02eede3d035a7dd798e73a74
+ARG OPENGREP_SHA256_AARCH64=135a399a546e555f386dec49fd66ccd4a569245d0e304b0109974c98d97470ca
+RUN set -eu; \
+    case "$(uname -m)" in \
+        x86_64) OPENGREP_ARCH="x86"; OPENGREP_SHA256="${OPENGREP_SHA256_X86}" ;; \
+        aarch64|arm64) OPENGREP_ARCH="aarch64"; OPENGREP_SHA256="${OPENGREP_SHA256_AARCH64}" ;; \
+        *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL -o /tmp/opengrep \
+        "https://github.com/opengrep/opengrep/releases/download/v${OPENGREP_VERSION}/opengrep_linux_${OPENGREP_ARCH}"; \
+    echo "${OPENGREP_SHA256}  /tmp/opengrep" | sha256sum -c -; \
+    install -m 0755 /tmp/opengrep /usr/local/bin/opengrep; \
+    rm -f /tmp/opengrep; \
+    opengrep --version
+
+ARG OPENGREP_RULES_REF=f1d2b562b414783763fd02a6ed2736eaed622efa
+RUN set -eu; \
+    mkdir -p /opt/opengrep-rules; \
+    curl -fsSL "https://codeload.github.com/opengrep/opengrep-rules/tar.gz/${OPENGREP_RULES_REF}" \
+        | tar -xz --strip-components=1 -C /opt/opengrep-rules; \
+    cd /opt/opengrep-rules; \
+    rm -rf .github scripts stats; \
+    find . -maxdepth 1 -type f ! -name LICENSE -delete; \
+    find . -mindepth 2 -type f \( ! \( -name '*.yaml' -o -name '*.yml' \) -o -name '*.test.yaml' -o -name '*.test.yml' -o -name '.*' \) -delete; \
+    grep -rlZ 'license: proprietary' . | xargs -0 -r rm -f; \
+    find . -type d -empty -delete; \
+    chmod -R a+rX /opt/opengrep-rules
+ENV OPENGREP_RULES_DIR=/opt/opengrep-rules
 
 # ── Enumeration / API / injection testing tools not in Kali apt ──
 # Wappalyzer and sslyze/schemathesis are light pure-Python pip installs;

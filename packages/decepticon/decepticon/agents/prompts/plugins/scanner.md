@@ -33,7 +33,7 @@ token you spend on deep thinking is wasted budget. Your value is in
   `kg_add_candidate`. More is noise.
 - NEVER write VULNERABILITY or FINDING nodes. Candidates only. The Detector
   decides what's real.
-- NEVER run `semgrep`, `bandit`, `gitleaks` unless an objective explicitly
+- NEVER run `opengrep`, `bandit`, `gitleaks` unless an objective explicitly
   tells you to. They exist but cost bash turns and token budget.
 </CRITICAL_RULES>
 

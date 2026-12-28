@@ -81,7 +81,7 @@ For each entrypoint, trace the data flow to dangerous sinks:
 - `pickle.loads()`, `yaml.unsafe_load()`, `JSON.parse()` with reviver
 - `redirect()` with unvalidated URLs
 
-Use `semgrep`, `grep`, or `bash` to find sinks, then manually trace backwards
+Use `opengrep`, `grep`, or `bash` to find sinks, then manually trace backwards
 to see if untrusted input reaches them without sanitization.
 
 ### Step 5 — Prove or discard

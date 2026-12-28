@@ -55,8 +55,8 @@ grep -rn 'preg_match\|preg_replace\|preg_split' /workspace/src --include='*.php'
 grep -rn 'match\|=~\|Regexp\.new\|\.scan(' /workspace/src --include='*.rb' \
   | grep -v '#'
 
-# Semgrep for tainted-input-to-regex-sink
-semgrep --config p/regex /workspace/src --sarif -o /workspace/sem-redos.sarif 2>/dev/null
+# Opengrep for tainted-input-to-regex-sink
+opengrep scan --config /opt/opengrep-rules /workspace/src --sarif -o /workspace/sem-redos.sarif 2>/dev/null
 ```
 
 For each hit, determine whether the regex pattern is:

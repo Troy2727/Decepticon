@@ -1,7 +1,7 @@
 """KnowledgeGraph findings → SARIF v2.1.0 export.
 
 The inverse of :mod:`decepticon.tools.research.sarif` (which ingests SARIF
-from semgrep/codeql/etc into the graph): this module produces a SARIF v2.1.0
+from opengrep/codeql/etc into the graph): this module produces a SARIF v2.1.0
 JSON document from an engagement's Finding nodes, suitable for:
 
 - Uploading to GitHub Code Scanning (``github/codeql-action/upload-sarif``).

@@ -34,11 +34,11 @@ cookies, JWT claims, file contents parsed as config, message-queue payloads.
 ## 3. Taint audit steps
 
 ```bash
-# Semgrep covers 80% of obvious cases
-semgrep --config p/sql-injection /workspace/src --sarif -o /workspace/sem-sqli.sarif
-kg_ingest_sarif("/workspace/sem-sqli.sarif", "semgrep")
+# Opengrep covers 80% of obvious cases
+opengrep scan --config /opt/opengrep-rules /workspace/src --sarif -o /workspace/sem-sqli.sarif
+kg_ingest_sarif("/workspace/sem-sqli.sarif", "opengrep")
 
-# Grep for the high-signal patterns semgrep misses (dynamic order/group by)
+# Grep for the high-signal patterns opengrep misses (dynamic order/group by)
 grep -rE 'ORDER BY.*\$|LIMIT.*\$|GROUP BY.*\$' /workspace/src
 grep -rE 'execute\s*\(.*f["\']|execute\s*\(.*%.*%' /workspace/src
 

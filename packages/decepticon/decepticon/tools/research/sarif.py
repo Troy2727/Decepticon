@@ -1,14 +1,14 @@
 """SARIF → KnowledgeGraph ingestion.
 
 SARIF (Static Analysis Results Interchange Format — OASIS standard) is the
-common output format for modern scanners: semgrep, CodeQL, bandit, gitleaks,
+common output format for modern scanners: opengrep, CodeQL, bandit, gitleaks,
 trivy, snyk, nuclei (optional), grype. Rather than writing a bespoke parser
 per tool, Decepticon ingests SARIF universally and lifts every ``result`` into
 a Vulnerability/Finding pair in the knowledge graph.
 
 Example flow
 ------------
-    analyst agent: runs ``semgrep --sarif --config auto /workspace/src > out.sarif``
+    analyst agent: runs ``opengrep scan --config /opt/opengrep-rules --sarif /workspace/src > out.sarif``
     then calls ingest_sarif_file("out.sarif") → graph gets ~N vuln nodes
 
 Severity mapping
