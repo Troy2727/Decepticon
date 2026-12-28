@@ -6,10 +6,14 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   vouch-gate:
+    # Upstream-only: never runs on a fork, so the pull-requests: write
+    # permission this job's steps use upstream isn't requested here —
+    # declaring it at the workflow level above this fork's default
+    # Actions token ceiling fails the whole run at startup before this
+    # condition is even evaluated.
     if: github.repository_owner == 'BitterSecurity'
     runs-on: ubuntu-latest
     env:
