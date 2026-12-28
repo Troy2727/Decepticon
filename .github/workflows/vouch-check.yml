@@ -1,19 +1,25 @@
 name: Vouch Check
 
+# Disabled on this fork: the pull_request_target trigger below fails
+# with `startup_failure` (0 jobs, 0s) on every PR opened against this
+# fork — reproduced 3/3 times, including after trimming `permissions:`
+# to the minimal `contents: read` already within this fork's default
+# Actions token ceiling (`gh api .../actions/permissions/workflow` ->
+# default_workflow_permissions: "read"), so it isn't a permission-scope
+# issue. The job itself is a permanent no-op here regardless
+# (`if: github.repository_owner == 'BitterSecurity'`), so trigger only
+# by hand (workflow_dispatch) instead of auto-firing on every PR. If
+# this ever needs to run live on this fork, restore the trigger below:
+#   pull_request_target:
+#     types: [opened, reopened]
 on:
-  pull_request_target:
-    types: [opened, reopened]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   vouch-gate:
-    # Upstream-only: never runs on a fork, so the pull-requests: write
-    # permission this job's steps use upstream isn't requested here —
-    # declaring it at the workflow level above this fork's default
-    # Actions token ceiling fails the whole run at startup before this
-    # condition is even evaluated.
     if: github.repository_owner == 'BitterSecurity'
     runs-on: ubuntu-latest
     env:
