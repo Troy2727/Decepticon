@@ -36,6 +36,8 @@ permissions:
 
 jobs:
   check:
+    # Copies of the repo have no source SHA or reviewed pins; callers must pass source_sha.
+    if: github.repository == 'BitterSecurity/Decepticon' || inputs.source_sha != ''
     runs-on: ubuntu-latest
     env:
       CHECKOUT_SHA: ${{ github.repository == 'BitterSecurity/Decepticon' && github.sha || inputs.source_sha }}
