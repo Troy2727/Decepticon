@@ -187,6 +187,7 @@ def _location_for(node: Node) -> dict[str, Any]:
             if line_int > 0:
                 physical["region"] = {"startLine": line_int}
         except (TypeError, ValueError):
+            # Not a line number: omit the region.
             pass
     return {"physicalLocation": physical}
 

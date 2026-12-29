@@ -316,6 +316,7 @@ def read_agent_inbox(agent_id: str) -> str:
             try:
                 messages.append(json.loads(line))
             except json.JSONDecodeError:
+                # Skip malformed inbox lines.
                 pass
     return _json({"messages": messages, "count": len(messages)})
 

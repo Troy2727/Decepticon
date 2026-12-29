@@ -172,6 +172,7 @@ async def web_get_contents(urls_json: str) -> str:
                         )
                     return _json({"pages": pages, "fetched": len(pages)})
         except Exception:
+            # Provider failed: use the direct fetch below.
             pass
 
     # Fallback: direct fetch

@@ -139,8 +139,6 @@ export function useGlobalKeybindings({
           onClearQueue?.();
         } else if (screen === "transcript") {
           exitTranscript();
-        } else if (modalActive) {
-          return;
         } else {
           // Truly idle, no queue → exit app
           onExit();

@@ -350,6 +350,7 @@ class SessionPool:
                 try:
                     e.session.close()
                 except Exception:
+                    # Keep closing the remaining sessions.
                     pass
             self._entries.clear()
 

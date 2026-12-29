@@ -702,6 +702,7 @@ class ClaudeCodeCustomHandler(CustomLLM):
                 try:
                     retry_after = int(retry_after_ms) / 1000
                 except ValueError:
+                    # Unparseable value: fall back to the retry-after header.
                     pass
             if retry_after is None:
                 retry_after_raw = resp.headers.get("retry-after")
@@ -714,7 +715,10 @@ class ClaudeCodeCustomHandler(CustomLLM):
                 message=f"Rate limit exceeded: {resp.text}",
                 model=model,
                 llm_provider="auth",
-                response=httpx.Response(status_code=429),
+                response=httpx.Response(
+                    status_code=429,
+                    headers={} if retry_after is None else {"retry-after": str(retry_after)},
+                ),
             )
 
         if resp.status_code != 200:

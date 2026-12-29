@@ -30,7 +30,6 @@ spec §1.4 EP-7, so any new tag silently introduces a new :Tag node.
 from __future__ import annotations
 
 import hashlib
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -44,8 +43,6 @@ from decepticon.skill_audit.mitre import MitreMatrix, classify_mitre_id, coerce_
 from decepticon.skillogy.builder.model import Edge, Node
 from decepticon.skillogy.builder.relations import relation_edges
 from decepticon.skillogy.builder.seeds import load_mocs
-
-_SKILL_ROOT_RE = re.compile(r"(?:^|/)skills/.*$")
 
 
 def _canonical_skill_path(skill_md: Path, root: Path) -> str:

@@ -74,6 +74,7 @@ class BrowserHostFixture:
                 return
             await self.respond(writer, status, json.dumps(response).encode(), "application/json")
         except (ConnectionError, asyncio.IncompleteReadError):
+            # The client disconnected; finally closes the writer.
             pass
         finally:
             writer.close()

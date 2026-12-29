@@ -113,7 +113,7 @@ async function main() {
   const allowPrivate = args.allowPrivate === true;
 
   let chromium, devices;
-  let automation = 'playwright';
+  let automation;
   try {
     // Patchright drop-in (additive; absent → previous behaviour unchanged).
     ({ chromium, devices } = require('patchright'));

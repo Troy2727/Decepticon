@@ -62,6 +62,7 @@ class BenchmarkRunState:
             try:
                 os.close(fd)
             except OSError:
+                # The descriptor may already be closed; keep the original error.
                 pass
             if os.path.exists(tmp):
                 os.unlink(tmp)

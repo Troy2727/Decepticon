@@ -132,7 +132,7 @@ def build_app(
                 "status": "degraded",
                 "skill_count": 0,
                 "uptime_seconds": int(time.time() - boot_time),
-                "error": str(exc),
+                "error": "backend unavailable",
             }
         return {
             "status": stats.get("status", "ok"),

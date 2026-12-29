@@ -250,7 +250,7 @@ def _iter_files(root: Path, extensions: set[str], max_files: int) -> list[Path]:
             out.append(p)
             if len(out) >= max_files:
                 return out
-    out.sort(key=lambda p: str(p))
+    out.sort(key=str)
     return out
 
 
@@ -458,6 +458,7 @@ def _parse_shard_blobs(raw: str) -> list[dict[str, Any]]:
                         if isinstance(obj, dict):
                             blobs.append(obj)
                     except json.JSONDecodeError:
+                        # Not valid JSON: keep scanning for the next object.
                         pass
                     start = -1
     return blobs

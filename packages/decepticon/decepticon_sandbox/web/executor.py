@@ -266,8 +266,6 @@ def run_playwright_fallback(
 def _parse_envelope(stdout: str, url: str):
     """Return (html, final_url, status, cookies, user_agent) from a JSON
     envelope, or treat stdout as raw HTML if it isn't JSON."""
-    import json
-
     s = stdout.lstrip()
     if s[:1] == "{":
         try:
@@ -301,4 +299,5 @@ def _bridge_cookies_to_pool(
             visited_host=_host_of(final_url),
         )
     except Exception:
+        # Best effort: failing to save cookies must not fail the fetch.
         pass

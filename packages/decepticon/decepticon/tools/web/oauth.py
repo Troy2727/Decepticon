@@ -17,7 +17,6 @@ logs) and gets a structured list of findings back.
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -44,9 +43,6 @@ class OAuthFinding:
 
 
 # ── Helpers ─────────────────────────────────────────────────────────────
-
-
-_HEX_RE = re.compile(r"^[0-9a-f]+$", re.IGNORECASE)
 
 
 def _shannon_entropy(s: str) -> float:

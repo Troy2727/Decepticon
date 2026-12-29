@@ -24,18 +24,6 @@ from langchain_core.messages import SystemMessage
 
 log = logging.getLogger(__name__)
 
-# Recognised guidance kinds — anything else falls through as generic guidance.
-_KINDS = frozenset(
-    {
-        "guidance",
-        "reprioritize",
-        "exclude",
-        "credential",
-        "hint",
-        "abort_objective",
-    }
-)
-
 
 class OperatorSteeringMiddleware(AgentMiddleware):
     """Drain operator guidance inbox and inject into agent context."""

@@ -170,6 +170,7 @@ def export_engagement_markdown(output_path: str = "") -> str:
                         f"```json\n{json.dumps(data, indent=2, default=str)[:2000]}\n```\n"
                     )
                 except (OSError, json.JSONDecodeError):
+                    # Skip unreadable documents; the rest still export.
                     pass
 
     # Findings from workspace
@@ -210,6 +211,7 @@ def export_engagement_markdown(output_path: str = "") -> str:
             sections.append(f"- Credentials: {stats.get('credentials', 0)}")
             sections.append("")
     except Exception:
+        # Graph statistics are optional in the report.
         pass
 
     report = "\n".join(sections)
@@ -257,6 +259,7 @@ def import_engagement_zip(zip_path: str, target_workspace: str = "") -> str:
         try:
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
+            # Unreadable metadata is treated as empty.
             pass
 
     file_count = sum(1 for p in tw.rglob("*") if p.is_file())

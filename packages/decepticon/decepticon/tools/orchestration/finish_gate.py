@@ -87,6 +87,7 @@ def finish_engagement(
                     }
                 )
         except (OSError, json.JSONDecodeError):
+            # An unreadable agent registry does not block finishing.
             pass
 
     # Check coverage gaps and frontier cells
@@ -118,6 +119,7 @@ def finish_engagement(
                     and cell.get("state", "untested") in {"untested", "running"}
                 ]
         except (OSError, json.JSONDecodeError):
+            # An unreadable coverage ledger does not block finishing.
             pass
 
     if open_frontier:
@@ -145,6 +147,7 @@ def finish_engagement(
                     sev = f.get("severity", "unknown")
                     severity_counts[sev] = severity_counts.get(sev, 0) + 1
             except Exception:
+                # Unreadable findings are left out of the counts.
                 pass
 
     # Write final report

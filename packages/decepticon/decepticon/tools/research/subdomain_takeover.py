@@ -227,6 +227,7 @@ def _resolve_cname(subdomain: str) -> list[str]:
             if fqdn and fqdn.lower() != subdomain.lower():
                 cnames.append(fqdn.lower())
         except OSError:
+            # Lookup failed: return the names found so far.
             pass
     return cnames
 

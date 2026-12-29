@@ -13,7 +13,6 @@ Model names: gemini-sub/gemini-2.5-pro, gemini-sub/gemini-2.5-flash, etc.
 
 from __future__ import annotations
 
-import logging
 import os
 import time
 from collections.abc import AsyncIterator, Iterator
@@ -33,8 +32,6 @@ from oauth_token_store import (
     with_retry_on_401,
     write_json_atomic,
 )
-
-_log = logging.getLogger(__name__)
 
 GEMINI_TOKENS_PATH = Path(
     os.environ.get(

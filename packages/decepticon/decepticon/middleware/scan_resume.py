@@ -84,5 +84,6 @@ class ScanResumeManager:
                         }
                     )
                 except Exception:
+                    # Skip unreadable scan records.
                     pass
         return resumable

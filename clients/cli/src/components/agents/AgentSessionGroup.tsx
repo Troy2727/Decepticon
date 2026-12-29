@@ -31,7 +31,6 @@ import { compactToolLine, formatDuration } from "../../utils/format.js";
 import { SubAgentProvider } from "../shell/SubAgentContext.js";
 import { EventItem } from "../EventItem.js";
 
-const MAX_PROMPT_LINES_COMPACT = 3;
 const MAX_RESPONSE_LINES_COMPACT = 3;
 const MAX_TOOL_LINES_COMPACT = 6;
 

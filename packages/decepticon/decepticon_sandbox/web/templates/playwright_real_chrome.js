@@ -15,7 +15,6 @@
  *   npx playwright install chrome    # system Chrome binary
  */
 
-const fs = require('fs');
 const dns = require('dns').promises;
 const ipaddr = require('ipaddr.js');
 const { chromiumOptions } = require('./chromium_options');
@@ -122,7 +121,7 @@ async function main() {
   const allowPrivate = args.allowPrivate === true;
 
   let chromium;
-  let automation = 'playwright';
+  let automation;
   try {
     // Patchright is a DROP-IN Playwright fork (same API) that closes the CDP
     // Runtime.enable leak Cloudflare/DataDome now detect. Preferred when

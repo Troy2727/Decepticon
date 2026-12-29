@@ -48,6 +48,7 @@ def _load_findings() -> list[dict]:
             if not f.get("deleted"):
                 findings.append(f)
         except Exception:
+            # Unreadable findings are left out of the gate.
             pass
     return findings
 
@@ -121,6 +122,7 @@ def ci_summary() -> str:
             cov = json.loads(coverage_path.read_text("utf-8"))
             coverage_total = len(cov.get("entries", []))
         except Exception:
+            # Unreadable coverage leaves the total unchanged.
             pass
 
     return _json(

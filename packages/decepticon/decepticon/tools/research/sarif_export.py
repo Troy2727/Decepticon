@@ -89,11 +89,13 @@ def _result_locations(props: dict[str, Any]) -> list[dict[str, Any]]:
         try:
             region["startLine"] = int(start_line)
         except (TypeError, ValueError):
+            # Not a line number: omit startLine.
             pass
     if end_line is not None:
         try:
             region["endLine"] = int(end_line)
         except (TypeError, ValueError):
+            # Not a line number: omit endLine.
             pass
     location: dict[str, Any] = {
         "physicalLocation": {

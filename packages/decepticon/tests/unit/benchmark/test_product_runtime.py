@@ -2442,10 +2442,12 @@ def test_persistent_pty_submit_sends_terminal_return() -> None:
         [
             sys.executable,
             "-c",
-            "import os, select, tty; tty.setraw(0); print('READY', flush=True); "
-            "first = os.read(0, 2); "
-            "print(f'ECHO:{first.decode()} EARLY:{int(bool(select.select([0], [], [], 0)[0]))}', "
-            "flush=True); print(f'RETURN:{os.read(0, 1).hex()}', flush=True)",
+            (
+                "import os, select, tty; tty.setraw(0); print('READY', flush=True); "
+                "first = os.read(0, 2); "
+                "print(f'ECHO:{first.decode()} EARLY:{int(bool(select.select([0], [], [], 0)[0]))}', "
+                "flush=True); print(f'RETURN:{os.read(0, 1).hex()}', flush=True)"
+            ),
         ],
         env=dict(os.environ),
     )
@@ -2465,15 +2467,17 @@ def test_persistent_pty_submit_waits_for_application_render_not_terminal_echo() 
         [
             sys.executable,
             "-c",
-            "import os, select, termios, time; "
-            "attrs = termios.tcgetattr(0); attrs[0] &= ~termios.ICRNL; "
-            "attrs[3] &= ~termios.ICANON; "
-            "attrs[6][termios.VMIN] = 1; attrs[6][termios.VTIME] = 0; "
-            "termios.tcsetattr(0, termios.TCSANOW, attrs); "
-            "print('READY', flush=True); time.sleep(0.2); first = os.read(0, 2); "
-            "print(f'RENDERED:{first.decode()} '"
-            "f'EARLY:{int(bool(select.select([0], [], [], 0)[0]))}', flush=True); "
-            "print(f'RETURN:{os.read(0, 1).hex()}', flush=True)",
+            (
+                "import os, select, termios, time; "
+                "attrs = termios.tcgetattr(0); attrs[0] &= ~termios.ICRNL; "
+                "attrs[3] &= ~termios.ICANON; "
+                "attrs[6][termios.VMIN] = 1; attrs[6][termios.VTIME] = 0; "
+                "termios.tcsetattr(0, termios.TCSANOW, attrs); "
+                "print('READY', flush=True); time.sleep(0.2); first = os.read(0, 2); "
+                "print(f'RENDERED:{first.decode()} '"
+                "f'EARLY:{int(bool(select.select([0], [], [], 0)[0]))}', flush=True); "
+                "print(f'RETURN:{os.read(0, 1).hex()}', flush=True)"
+            ),
         ],
         env=dict(os.environ),
     )
@@ -2493,10 +2497,12 @@ def test_persistent_pty_send_then_read_ignores_buffered_marker() -> None:
         [
             sys.executable,
             "-c",
-            "import os, tty; tty.setraw(0); "
-            "print('QUESTION Enter send', flush=True); "
-            "assert os.read(0, 1) == b'\\x1b'; "
-            "print('FRESH Enter send', flush=True)",
+            (
+                "import os, tty; tty.setraw(0); "
+                "print('QUESTION Enter send', flush=True); "
+                "assert os.read(0, 1) == b'\\x1b'; "
+                "print('FRESH Enter send', flush=True)"
+            ),
         ],
         env=dict(os.environ),
     )

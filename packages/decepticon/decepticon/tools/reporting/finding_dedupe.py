@@ -37,6 +37,7 @@ def _load_findings() -> list[dict]:
             if not f.get("deleted"):
                 findings.append(f)
         except Exception:
+            # Skip unreadable findings.
             pass
     return findings
 

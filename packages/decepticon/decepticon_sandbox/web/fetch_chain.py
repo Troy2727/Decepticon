@@ -447,6 +447,7 @@ def fetch(
                     url, device_class, penalize=learning.is_real_failure(result.stop_reason)
                 )
     except Exception:
+        # Best effort: learning must not change the fetch result.
         pass
 
     return result
@@ -601,6 +602,7 @@ def _fetch_core(
                     scope_check=scope_check,
                 )
     except Exception:
+        # Best effort: continue with the normal attempts.
         pass
 
     curl_attempts = 0

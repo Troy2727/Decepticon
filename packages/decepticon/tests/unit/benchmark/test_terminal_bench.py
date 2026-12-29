@@ -184,11 +184,13 @@ def test_package_entry_sets_skip_boot_before_loading_agent() -> None:
         [
             sys.executable,
             "-c",
-            "import os; from benchmark.terminal_bench import "
-            "DecepticonTerminalBenchAgent; "
-            "assert os.environ['DECEPTICON_SKIP_BOOT'] == '1'; "
-            "assert DecepticonTerminalBenchAgent.__module__ == "
-            "'benchmark.terminal_bench.agent'",
+            (
+                "import os; from benchmark.terminal_bench import "
+                "DecepticonTerminalBenchAgent; "
+                "assert os.environ['DECEPTICON_SKIP_BOOT'] == '1'; "
+                "assert DecepticonTerminalBenchAgent.__module__ == "
+                "'benchmark.terminal_bench.agent'"
+            ),
         ],
         cwd=root,
         env=env,

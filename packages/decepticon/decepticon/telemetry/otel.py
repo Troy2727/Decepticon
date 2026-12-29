@@ -259,4 +259,5 @@ def reset_current_objective_id(token: object | None) -> None:
     try:
         _current_objective_id.reset(token)
     except (ValueError, LookupError):
+        # The token belongs to another context or was already reset.
         pass

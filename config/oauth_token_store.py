@@ -140,6 +140,7 @@ def write_json_atomic(
         try:
             tmp.unlink()
         except OSError:
+            # Best-effort cleanup; the replace failure is already logged.
             pass
         return False
     return True

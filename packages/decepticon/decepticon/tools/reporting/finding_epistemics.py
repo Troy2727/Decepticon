@@ -125,6 +125,7 @@ def _load_findings() -> list[dict]:
         try:
             findings.append(json.loads(p.read_text("utf-8")))
         except Exception:
+            # Skip unreadable findings.
             pass
     return findings
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lineInSelection, orderedRange, selectedSlice } from "./selection.js";
+import { orderedRange, selectedSlice } from "./selection.js";
 
 describe("selection range", () => {
   it("orders anchor/head regardless of drag direction", () => {

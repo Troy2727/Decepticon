@@ -97,10 +97,12 @@ def live():
             [
                 "/bin/sh",
                 "-c",
-                "mkdir -p /workspace/live-test; "
-                "SANDBOX_ROOT_DIR=/workspace/live-test SANDBOX_DAEMON_HOST=127.0.0.1 "
-                "/usr/bin/python3 -m decepticon_sandbox.server >/tmp/session-daemon.log 2>&1 </dev/null & "
-                "sleep 1; cat /tmp/session-daemon.log",
+                (
+                    "mkdir -p /workspace/live-test; "
+                    "SANDBOX_ROOT_DIR=/workspace/live-test SANDBOX_DAEMON_HOST=127.0.0.1 "
+                    "/usr/bin/python3 -m decepticon_sandbox.server >/tmp/session-daemon.log 2>&1 </dev/null & "
+                    "sleep 1; cat /tmp/session-daemon.log"
+                ),
             ],
             timeout_seconds=15,
             no_login_shell=True,
