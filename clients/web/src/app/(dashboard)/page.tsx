@@ -187,25 +187,15 @@ export default function DashboardPage() {
       )}
 
       {/* Metric Cards — CTEM style with gradient backgrounds */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {metricDefs.map((metric) => (
-          <Card
-            key={metric.title}
-            className={`group relative overflow-hidden transition-colors duration-200 ${metric.borderGlow}`}
-          >
-            <div className={`absolute inset-0 bg-gradient-to-br ${metric.gradient} opacity-0 transition-opacity duration-300 group-hover:opacity-100`} />
-            <CardHeader className="relative flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                {metric.title}
-              </CardTitle>
-              <div className={`flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 ${metric.iconColor}`}>
-                <metric.icon className="h-4 w-4" />
+          <Card key={metric.title} size="sm">
+            <CardContent className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground">{metric.title}</p>
+                <p className="text-2xl font-semibold tabular-nums">{metricValues[metric.key]}</p>
               </div>
-            </CardHeader>
-            <CardContent className="relative">
-              <div className="flex items-end gap-2">
-                <span className="text-4xl font-bold tracking-tight">{metricValues[metric.key]}</span>
-              </div>
+              <metric.icon className={`h-4 w-4 ${metric.iconColor}`} />
             </CardContent>
           </Card>
         ))}

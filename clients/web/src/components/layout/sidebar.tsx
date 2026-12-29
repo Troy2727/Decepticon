@@ -113,9 +113,9 @@ export function Sidebar() {
         key={href}
         href={disabled ? "#" : href}
         className={cn(
-          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
+          "flex items-center gap-3 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
           active
-            ? "bg-primary/10 text-primary shadow-sm shadow-primary/5"
+            ? "bg-accent text-foreground"
             : disabled
               ? "cursor-not-allowed text-muted-foreground/30"
               : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -145,7 +145,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "flex h-full flex-col border-r border-border/50 bg-sidebar transition-all duration-200",
+        "flex h-full flex-col border-r border-border bg-sidebar transition-all duration-200",
         collapsed ? "w-16" : "w-60"
       )}
     >
@@ -154,7 +154,7 @@ export function Sidebar() {
         <img src="/logo.png" alt="BitterSecurity" width={26} height={26} className="shrink-0" />
         {!collapsed && (
           <span className="text-sm font-bold tracking-tight">
-            <span className="text-purple-800 dark:text-purple-400">Purple</span>
+            <span className="text-primary">Purple</span>
             <span className="text-foreground">AILab</span>
           </span>
         )}
