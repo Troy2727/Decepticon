@@ -28,9 +28,6 @@ from typing import Any
 
 MIN_STRING_LEN = 4
 
-_ASCII_RE = re.compile(rb"[\x20-\x7e]{%d,}" % MIN_STRING_LEN)
-_UTF16LE_RE = re.compile((rb"(?:[\x20-\x7e]\x00){%d,}" % MIN_STRING_LEN))
-
 
 # Category patterns — all unanchored so they substring-match inside a
 # printable run (strings(1) may return a run like "visit https://evil.com
@@ -118,6 +115,7 @@ def _classify(s: str) -> str:
             if all(0 <= int(p) <= 255 for p in parts):
                 return "ip"
         except ValueError:
+            # Not an IP address: try the other classifiers.
             pass
     if _PEM_RE.search(s):
         return "crypto"

@@ -5,15 +5,14 @@ import { Box, Text, useInput, useStdin, type DOMElement } from "ink";
 import { useTerminalSize } from "../hooks/useTerminalSize.js";
 import { getCommands } from "../commands/registry.js";
 import { getModelOverride } from "../commands/modelOverride.js";
-import { labelForAgent } from "../utils/agents.js";
 import type { RunState } from "../hooks/useAgent.js";
 import { completions, completedInput } from "./composerCompletion.js";
 import { editExternally } from "./composerEditor.js";
-import { verticalCursor, draftViewport, previousGrapheme, nextGrapheme, deleteAtCursor, isForwardDeleteSequence } from "./composerCursor.js";
+import { verticalCursor, previousGrapheme, nextGrapheme, deleteAtCursor, isForwardDeleteSequence } from "./composerCursor.js";
 import { useComposer } from "./useComposer.js";
 import { previousWord, nextWord } from "./composerWords.js";
 import { useMouseTarget, useTerminalUI } from "../terminal/TerminalUI.js";
-import { cursorAtCell, wrappedDraftViewport, visualCursor } from "./composerPointer.js";
+import { cursorAtCell, wrappedDraftViewport } from "./composerPointer.js";
 import { SessionFooter } from "./SessionFooter.js";
 import { KEYBOARD_HELP } from "./keyboardHelp.js";
 

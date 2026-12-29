@@ -32,7 +32,6 @@ from pathlib import Path
 
 SKILL_PATH_PREFIX = "/skills/"
 _SLUG_NORMALIZE = re.compile(r"[\s_]+")
-_RULE_SAFE = re.compile(r"[^A-Za-z0-9_\-]+")
 
 
 @dataclass(frozen=True, slots=True)

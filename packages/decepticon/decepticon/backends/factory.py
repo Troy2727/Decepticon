@@ -214,6 +214,7 @@ def _resolve_endpoint(config: Any = None) -> tuple[str, str | None]:
             if token is None:
                 token = cv_token
         except Exception:
+            # No usable run config: use the environment fallback below.
             pass
 
     # 3) Env fallback.

@@ -92,6 +92,7 @@ def _git_provenance(workspace: Path) -> dict[str, Any] | None:
         if sha:
             return {"commitSha": sha, "branch": branch, "repositoryUri": remote}
     except Exception:
+        # Not a git checkout: omit provenance.
         pass
     return None
 
@@ -140,6 +141,7 @@ def generate_enhanced_sarif(output_path: str = "") -> str:
                 if not f.get("deleted"):
                     findings.append(f)
             except Exception:
+                # Skip unreadable findings.
                 pass
 
     # Build SARIF
@@ -253,6 +255,7 @@ def generate_enhanced_sarif(output_path: str = "") -> str:
                         }
                     )
         except Exception:
+            # Coverage results are optional in the export.
             pass
 
     # Git provenance

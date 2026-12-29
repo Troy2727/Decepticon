@@ -718,8 +718,10 @@ class NestedDockerEngine:
                 f"type=volume,src={identity.task_volume},dst=/measure/task,readonly",
                 f"{DIND_IMAGE}@{DIND_IMAGE_DIGEST}",
                 "-c",
-                "find /measure/engine-data /measure/openshell /measure/task "
-                "-xdev -type f -exec stat -c '%d %i %b' {} +",
+                (
+                    "find /measure/engine-data /measure/openshell /measure/task "
+                    "-xdev -type f -exec stat -c '%d %i %b' {} +"
+                ),
             ]
         )
         output = self.docker.run(command)
@@ -795,9 +797,11 @@ class NestedDockerEngine:
             [
                 f"{DIND_IMAGE}@{DIND_IMAGE_DIGEST}",
                 "-c",
-                "set -eu; for root in /cleanup/engine-data /cleanup/openshell "
-                '/cleanup/socket; do rm -rf -- "$root"/* "$root"/.[!.]* '
-                '"$root"/..?*; done',
+                (
+                    "set -eu; for root in /cleanup/engine-data /cleanup/openshell "
+                    '/cleanup/socket; do rm -rf -- "$root"/* "$root"/.[!.]* '
+                    '"$root"/..?*; done'
+                ),
             ]
         )
         self.docker.run(command)

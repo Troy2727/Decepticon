@@ -138,6 +138,7 @@ class DockerMemoryPeakWindow:
                     stdin.write("cancel\n")
                     stdin.flush()
                 except BrokenPipeError:
+                    # The process already exited; wait() below collects it.
                     pass
             try:
                 self._process.wait(timeout=self._timeout)

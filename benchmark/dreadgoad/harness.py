@@ -305,6 +305,7 @@ def _build_result(
                 _dt.datetime.fromisoformat(ended_at) - _dt.datetime.fromisoformat(started_at)
             ).total_seconds()
         except (TypeError, ValueError):
+            # Missing or malformed timestamps: leave the duration unset.
             pass
 
     total_usd, by_model, cost_method = _compute_window_cost(started_at, ended_at)

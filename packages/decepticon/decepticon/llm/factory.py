@@ -1169,6 +1169,7 @@ def _log_served_model(requested: str, result: object) -> None:
         elif served:
             log.debug("llm.attribution requested=%s served=%s", requested, served)
     except Exception:
+        # Attribution logging must never break a model call.
         pass
 
 

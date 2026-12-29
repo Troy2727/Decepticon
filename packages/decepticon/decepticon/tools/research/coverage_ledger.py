@@ -82,6 +82,7 @@ def _load_coverage() -> dict:
             if isinstance(loaded, dict):
                 return _normalize_document(loaded)
         except (OSError, json.JSONDecodeError):
+            # Unreadable ledger: start from the default document.
             pass
     return _default_document()
 

@@ -274,4 +274,5 @@ class XBOWProvider(BaseBenchmarkProvider):
             guard = compose_dir / ".xben_build_done"
             guard.unlink(missing_ok=True)
         except subprocess.CalledProcessError:
+            # Best effort: a failed command leaves the build guard in place.
             pass

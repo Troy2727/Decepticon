@@ -21,8 +21,6 @@ import { useGlobalKeybindings } from "../hooks/useGlobalKeybindings.js";
 import { useAppState } from "../state/AppState.js";
 import { TranscriptPager } from "../components/TranscriptPager.js";
 import { Banner } from "../components/Banner.js";
-import { RuntimeFooter } from "../components/RuntimeFooter.js";
-import { BudgetFooter } from "../components/BudgetFooter.js";
 import { EventItem } from "../components/EventItem.js";
 import { AIMessage } from "../components/messages/AIMessage.js";
 import { PendingToolMessage } from "../components/messages/PendingToolMessage.js";

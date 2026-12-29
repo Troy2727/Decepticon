@@ -285,6 +285,7 @@ class Harness:
                     postmortem = await self._recover_postmortem_state(active)
                     return ("rollback", last_status, postmortem)
             except asyncio.TimeoutError:
+                # Poll timed out; loop and check again.
                 pass
             except Exception as exc:
                 # 404 means the run record is gone — that IS terminal (deleted
@@ -355,6 +356,7 @@ class Harness:
                     log.info("harness.escalation: langgraph healthy after restart")
                     break
             except Exception:
+                # Not reachable yet; keep polling.
                 pass
         else:
             log.warning("harness.escalation: langgraph did NOT become healthy within 60s")
@@ -370,10 +372,12 @@ class Harness:
                 "decepticon-sandbox",
                 "bash",
                 "-c",
-                "pkill -9 -f python3 2>/dev/null || true; "
-                "pkill -9 -f curl 2>/dev/null || true; "
-                "tmux kill-server 2>/dev/null || true; "
-                "tmux new-session -d -s main 2>/dev/null || true",
+                (
+                    "pkill -9 -f python3 2>/dev/null || true; "
+                    "pkill -9 -f curl 2>/dev/null || true; "
+                    "tmux kill-server 2>/dev/null || true; "
+                    "tmux new-session -d -s main 2>/dev/null || true"
+                ),
             ],
             timeout=30,
         )
@@ -453,6 +457,7 @@ class Harness:
                         litellm_ready = True
                         break
             except Exception:
+                # Not reachable yet; keep polling.
                 pass
             if attempt == 0:
                 log.warning("LiteLLM not ready (waiting for models to initialize)...")
@@ -466,6 +471,7 @@ class Harness:
             if r.status_code == 200:
                 return
         except Exception:
+            # Unreachable: fall through to the restart below.
             pass
 
         log.warning("LangGraph unreachable — restarting container")
@@ -482,6 +488,7 @@ class Harness:
                     log.info("LangGraph restarted successfully")
                     return
             except Exception:
+                # Not reachable yet; keep polling.
                 pass
         log.error("LangGraph failed to restart after 60s")
 

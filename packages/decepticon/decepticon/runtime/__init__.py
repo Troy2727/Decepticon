@@ -18,6 +18,7 @@ try:
 
     _exports += ["EngagementEvent", "EventLog", "EventType", "read_events"]
 except ImportError:
+    # Optional module: its names are simply not exported.
     pass
 
 try:
@@ -28,6 +29,7 @@ try:
 
     _exports += ["LangGraphState", "install_shutdown_handlers"]
 except ImportError:
+    # Optional module: its names are simply not exported.
     pass
 
 try:
@@ -47,6 +49,7 @@ try:
         "open_replay",
     ]
 except ImportError:
+    # Optional module: its names are simply not exported.
     pass
 
 try:
@@ -57,6 +60,7 @@ try:
 
     _exports += ["Dispatcher", "SubAgentTaskSpec"]
 except ImportError:
+    # Optional module: its names are simply not exported.
     pass
 
 try:
@@ -86,6 +90,7 @@ try:
         "diff_snapshots",
     ]
 except ImportError:
+    # Optional module: its names are simply not exported.
     pass
 
 __all__ = _exports

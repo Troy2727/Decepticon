@@ -131,7 +131,7 @@ class TestHealth:
         assert r.status_code == 200
         body = r.json()
         assert body["status"] == "degraded"
-        assert "driver down" in body["error"]
+        assert body["error"] == "backend unavailable"
 
 
 # ── find ───────────────────────────────────────────────────────────────

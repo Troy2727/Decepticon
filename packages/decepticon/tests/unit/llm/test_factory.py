@@ -1964,6 +1964,7 @@ class TestLLMTimeout:
         except LLMTimeoutError:
             raise AssertionError("non-timeout exception was retyped")
         except RuntimeError:
+            # Expected: the original exception type is kept.
             pass
 
     def test_env_override_takes_effect(self, monkeypatch: pytest.MonkeyPatch) -> None:

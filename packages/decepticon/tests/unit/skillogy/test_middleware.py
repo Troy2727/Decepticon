@@ -119,7 +119,7 @@ def test_maybe_install_skillogy_swaps_skills_middleware_when_enabled(monkeypatch
     monkeypatch.setenv("DECEPTICON_USE_SKILLOGY", "1")
     # Exercise the swap logic, not a live graph: the neo4j driver is an optional
     # extra, so stub the backend factory the constructed middleware would call.
-    monkeypatch.setattr("decepticon.middleware.skillogy._backend_factory", lambda: _FakeBackend())
+    monkeypatch.setattr("decepticon.middleware.skillogy._backend_factory", _FakeBackend)
     base_stack = [_FakeSkillsMiddleware()]
     out = maybe_install_skillogy(base_stack)
     assert any(isinstance(mw, SkillogyMiddleware) for mw in out)

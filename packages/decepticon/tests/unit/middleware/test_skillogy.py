@@ -543,7 +543,7 @@ class TestMaybeInstallSkillogy:
 
     def test_env_enabled_no_skills_does_not_append(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("DECEPTICON_USE_SKILLOGY", "1")
-        monkeypatch.setattr(sk, "_backend_factory", lambda: _StubBackend())
+        monkeypatch.setattr(sk, "_backend_factory", _StubBackend)
 
         other = object()
         out = maybe_install_skillogy([other], role="recon")

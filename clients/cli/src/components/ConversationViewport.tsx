@@ -13,7 +13,7 @@ import { ScreenProvider } from "./shell/ScreenContext.js";
 interface Line { text: string; event: AgentEvent }
 export function ConversationViewport({ events, modalActive, sessionKey, expandedAll = false }: { events: readonly AgentEvent[]; modalActive: boolean; sessionKey: string; expandedAll?: boolean }) {
   const root = useRef<DOMElement>(null); const body = useRef<DOMElement>(null); const latest = useRef<DOMElement>(null);
-  const { columns, rows } = useTerminalSize();
+  const { columns } = useTerminalSize();
   const [height, setHeight] = useState(8); const [lines, setLines] = useState<Line[]>([]);
   const [offset, setOffset] = useState<number | null>(null); const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const cache = useRef(new Map<string, { event: AgentEvent; width: number; expanded: boolean; lines: Line[] }>());

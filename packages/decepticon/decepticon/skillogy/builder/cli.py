@@ -43,6 +43,7 @@ def _git_head() -> str:
         if result.returncode == 0:
             return result.stdout.strip()
     except (FileNotFoundError, subprocess.SubprocessError):
+        # git is missing or failed: report no revision.
         pass
     return ""
 

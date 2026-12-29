@@ -186,6 +186,7 @@ def _on_signal(signum: int | None, frame: Any) -> None:
         sys.stdout.write(result.summary_line(sig_name) + "\n")
         sys.stdout.flush()
     except (OSError, ValueError):
+        # stdout may already be closed during shutdown.
         pass
 
     _force_exit(exit_code, reason="flush complete")
@@ -213,6 +214,7 @@ def _force_exit(code: int, *, reason: str) -> None:
     try:
         sys.stdout.flush()
     except (OSError, ValueError):
+        # stdout may already be closed during shutdown.
         pass
     log.debug("Force exit (%s) code=%d", reason, code)
     os._exit(code)

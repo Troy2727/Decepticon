@@ -16,7 +16,6 @@ model id; xAI retired grok-3 / grok-3-mini on 2026-05-15.
 from __future__ import annotations
 
 import json
-import logging
 import os
 import time
 from collections.abc import AsyncIterator, Iterator
@@ -35,8 +34,6 @@ from oauth_token_store import (
     with_retry_on_401,
     write_json_atomic,
 )
-
-_log = logging.getLogger(__name__)
 
 GROK_TOKENS_PATH = Path(
     os.environ.get(

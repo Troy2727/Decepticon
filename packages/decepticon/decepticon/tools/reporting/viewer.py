@@ -116,6 +116,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 if not f.get("deleted"):
                     findings.append(f)
             except Exception:
+                # Skip unreadable findings.
                 pass
         severity_counts: dict[str, int] = {}
         for f in findings:
@@ -168,6 +169,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
             try:
                 models.append(json.loads(p.read_text("utf-8")))
             except Exception:
+                # Skip unreadable models.
                 pass
         return {"models": models}
 
@@ -200,6 +202,7 @@ def start_viewer(
 
             webbrowser.open(url)
         except Exception:
+            # No browser available; the URL is still returned.
             pass
 
     return {

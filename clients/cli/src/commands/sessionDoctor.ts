@@ -37,7 +37,7 @@ function pin(value: unknown): string | null {
 }
 
 export async function readSessionDoctor(threadId: string | null): Promise<SessionDoctor> {
-  let scope = "machine scope unavailable";
+  let scope: string;
   try { await assertRedApproved(); scope = "machine scope ready (runtime enforces targets and authorized windows)"; }
   catch { scope = "machine scope unavailable or invalid; Red remains gated"; }
   const [stateResult, bundlesResult] = await Promise.allSettled([

@@ -199,6 +199,7 @@ def _canonicalize_attack_rows(
                     canonical.append(row)
                     continue
             except ValueError:
+                # Row does not validate: canonicalize it below.
                 pass
         technique_ids = row.get("mitre") or []
         annotation = row.get("attack")
