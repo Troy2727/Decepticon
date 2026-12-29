@@ -1,0 +1,50 @@
+# Optional web dashboard. Add it to the main stack with:
+#   docker compose -f docker-compose.yml -f docker-compose.web.yml up -d --build web
+# Then open http://localhost:3000.
+#
+# The init script creates the decepticon_web database on an empty Postgres
+# volume only. For an existing volume, create it once:
+#   docker exec decepticon-postgres psql -U decepticon -d postgres -c "CREATE DATABASE decepticon_web;"
+services:
+  web:
+    image: decepticon-web-dashboard:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: containers/web.Dockerfile
+    container_name: decepticon${DECEPTICON_STACK_NAME:+-${DECEPTICON_STACK_NAME}}-web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+      - "127.0.0.1:${TERMINAL_PORT:-3003}:3003"
+    env_file: .env
+    environment:
+      - NEXT_PUBLIC_DECEPTICON_EDITION=oss
+      - LANGGRAPH_API_URL=http://langgraph:2024
+      - NEXT_PUBLIC_LANGGRAPH_API_URL=http://localhost:${LANGGRAPH_PORT:-2024}
+      - NEXT_PUBLIC_TERMINAL_WS_URL=ws://localhost:${TERMINAL_PORT:-3003}
+      # The PTY server listens on container port 3003; WEB_PORT is the host
+      # origin it accepts.
+      - TERMINAL_PORT=3003
+      - WEB_PORT=${WEB_PORT:-3000}
+      - DATABASE_URL=postgresql://decepticon:${POSTGRES_PASSWORD:-decepticon}@postgres:5432/decepticon_web
+      - WORKSPACE_PATH=/workspace
+    volumes:
+      - ${DECEPTICON_HOME:-~/.decepticon}/workspace:/workspace
+      - web_state:/var/lib/decepticon-web
+    depends_on:
+      langgraph:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/', r => { r.resume(); process.exit(r.statusCode < 500 ? 0 : 1); }).on('error', () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    networks:
+      - decepticon-net
+    restart: unless-stopped
+
+volumes:
+  web_state:

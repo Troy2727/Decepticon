@@ -22,6 +22,8 @@
 .env
 .env.local
 .env.*.local
+clients/web/.env
+clients/web/.env.*
 *.pem
 *.key
 
