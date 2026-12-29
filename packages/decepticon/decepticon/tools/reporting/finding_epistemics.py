@@ -113,7 +113,6 @@ def _findings_path() -> Path:
 
 
 _lock = threading.Lock()
-_next_id = 1
 
 
 def _load_findings() -> list[dict]:
@@ -179,8 +178,6 @@ def create_finding(
         http_exchange_ids: Comma-separated Caido proxy exchange IDs
         agent_name: Filing agent
     """
-    global _next_id
-
     # Validate finding class
     try:
         FindingClass(finding_class)

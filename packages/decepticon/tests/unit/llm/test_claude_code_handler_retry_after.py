@@ -6,10 +6,17 @@ import importlib
 from pathlib import Path
 
 import httpx
-import litellm
 import pytest
 
 _CONFIG_DIR = Path(__file__).resolve().parents[5] / "config"
+
+
+class _RateLimitError(Exception):
+    """Records the response; other test modules may have stubbed litellm's class."""
+
+    def __init__(self, *, response: httpx.Response, **_kwargs: object) -> None:
+        super().__init__("rate limited")
+        self.response = response
 
 
 @pytest.mark.parametrize(
@@ -32,9 +39,12 @@ def test_rate_limit_error_keeps_retry_after(
         "with_retry_on_401",
         lambda _send: httpx.Response(429, headers=headers, text="slow down"),
     )
+    monkeypatch.setattr(
+        claude_code_handler.litellm, "RateLimitError", _RateLimitError, raising=False
+    )
     handler = claude_code_handler.ClaudeCodeCustomHandler()
 
-    with pytest.raises(litellm.RateLimitError) as excinfo:
+    with pytest.raises(_RateLimitError) as excinfo:
         handler.completion(
             model="auth/claude-sonnet-5-6", messages=[{"role": "user", "content": "hi"}]
         )
