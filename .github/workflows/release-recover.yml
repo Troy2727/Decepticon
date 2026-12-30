@@ -9,12 +9,14 @@ on:
         required: true
 
 permissions:
-  actions: write
+  contents: read
 
 jobs:
   retry:
     name: Retry only the failed publication jobs
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
     steps:
       - name: Verify and rerun publication
         env:

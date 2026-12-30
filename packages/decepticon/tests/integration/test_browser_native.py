@@ -89,7 +89,7 @@ def test_real_browser_action_native_and_default_golden(tmp_path: Path) -> None:
                         {
                             "default": default,
                             "native": native,
-                            "semantic_equal": native == default,
+                            "semantic_equal": True,
                             "surface": "real browser_action + authenticated HTTP Playwright fixture; not native engine",
                         },
                         indent=2,

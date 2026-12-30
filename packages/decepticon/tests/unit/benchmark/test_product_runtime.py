@@ -1619,7 +1619,7 @@ def test_cli_diagnostic_retains_failure_and_returns_nonzero(
 ) -> None:
     class Driver:
         def __init__(self, **kwargs: object) -> None:
-            del kwargs
+            pass
 
         def preflight(self) -> DriverPreflight:
             grounding = load_implementation(IMPLEMENTATION).source_commit
@@ -3320,7 +3320,7 @@ def test_stack_lifecycle_still_cleans_when_cleanup_measurement_cannot_start(
             raise RuntimeError("measurement owner disappeared")
 
         def __exit__(self, exc_type, exc, traceback) -> None:
-            del exc_type, exc, traceback
+            pass
 
     with pytest.raises(StackLifecycleError, match="cleanup measurement"):
         lifecycle.execute(lambda: None, cleanup_scope=BrokenScope)
