@@ -139,12 +139,10 @@ def test_signed_call_without_token_raises(monkeypatch) -> None:
     monkeypatch.setenv("BHCE_URL", "http://bhce.local:8080")
     monkeypatch.delenv("BHCE_TOKEN_ID", raising=False)
     monkeypatch.delenv("BHCE_TOKEN_KEY", raising=False)
-    client = BHCEClient.from_env()
-    try:
-        client.get_self()
-    except BHCEConfigError as exc:
-        assert "BHCE_TOKEN" in str(exc)
-    else:
-        raise AssertionError("BHCEConfigError not raised on missing token")
-    finally:
-        client.close()
+    with BHCEClient.from_env() as client:
+        try:
+            client.get_self()
+        except BHCEConfigError as exc:
+            assert "BHCE_TOKEN" in str(exc)
+        else:
+            raise AssertionError("BHCEConfigError not raised on missing token")

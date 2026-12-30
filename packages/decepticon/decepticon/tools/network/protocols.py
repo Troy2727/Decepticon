@@ -70,7 +70,7 @@ async def http_recon(
         timeout: Request timeout in seconds
         follow_redirects: Follow HTTP redirects
         user_agent: Custom User-Agent string
-        verify_ssl: Verify TLS certificate when use_https is set (default: True)
+        verify_ssl: Verify TLS certificates, including after an HTTP to HTTPS redirect (default: True)
 
     Returns:
         ProtocolResult with HTTP reconnaissance data
@@ -93,7 +93,7 @@ async def http_recon(
                 headers=headers,
                 timeout=aiohttp.ClientTimeout(total=timeout),
                 allow_redirects=follow_redirects,
-                ssl=None if (use_https and verify_ssl) else False,
+                ssl=verify_ssl,
             ) as response:
                 # Read response body (limited)
                 body = await response.read()

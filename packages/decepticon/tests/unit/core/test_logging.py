@@ -40,10 +40,9 @@ class TestGetLogger:
 
     def test_auto_configures_on_first_use(self) -> None:
         dlog._CONFIGURED = False  # type: ignore[attr-defined]
-        log = dlog.get_logger("module")
+        dlog.get_logger("module")
         assert dlog._CONFIGURED is True  # type: ignore[attr-defined]
         assert logging.getLogger("decepticon").handlers, "handler should be installed"
-        del log
 
 
 class TestTextFormat:
